@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Satyzen78 Ultimate Hub</title>
+    <style>
+        @import url('https://fonts.cdnfonts.com/css/minecraft-ia');
+
+        :root {
+            --mc-green: #3fb13f;
+            --mc-dark: #212121;
+            --glow: #55ff55;
+            --gold: #ffcc00;
+        }
+
+        body, html {
+            margin: 0; padding: 0; height: 100%; width: 100%;
+            font-family: 'Minecraft', sans-serif; color: white;
+            background: linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.75)), 
+                        url('https://wallpaperaccess.com/full/46633.jpg');
+            background-size: cover; background-attachment: fixed;
+            background-color: #3d291d; overflow: hidden;
+        }
+
+        .screen {
+            display: none; width: 100%; height: 100vh;
+            flex-direction: column; align-items: center; justify-content: center;
+            position: absolute; text-align: center;
+        }
+        .active { display: flex; animation: zoomIn 0.3s ease-out; }
+        @keyframes zoomIn { from { opacity: 0; transform: scale(1.2); } to { opacity: 1; transform: scale(1); } }
+
+        input {
+            padding: 15px; font-size: 18px; font-family: 'Minecraft';
+            background: #000; color: #fff; border: 3px solid #555;
+            margin: 10px; width: 280px; outline: none; box-shadow: inset 4px 4px 0 #222;
+        }
+
+        .mc-btn {
+            background: #4e4e4e; border: 3px solid #fff; color: #fff;
+            padding: 12px 25px; cursor: pointer; font-family: 'Minecraft';
+            box-shadow: 4px 4px 0 #000; margin: 8px; min-width: 220px;
+            transition: 0.1s; text-transform: uppercase;
+        }
+        .mc-btn:hover { background: var(--mc-green); transform: scale(1.05); }
+
+        .scroll-box {
+            width: 85%; height: 60vh; background: rgba(0,0,0,0.9);
+            border: 4px solid #555; padding: 15px; overflow-y: auto;
+            text-align: left; margin: 10px; border-top: 4px solid var(--gold);
+        }
+
+        .cmd-cat { color: var(--gold); margin-top: 15px; font-size: 18px; border-bottom: 2px solid #444; padding-bottom: 5px; }
+        .cmd-item { color: var(--glow); font-size: 13px; margin: 8px 0; font-family: monospace; letter-spacing: 1px; }
+
+        .version-list { height: 200px; width: 320px; background: #000; overflow-y: scroll; border: 4px solid #555; margin: 15px; }
+        .v-item { padding: 12px; border-bottom: 1px solid #222; cursor: pointer; }
+        .v-item:hover { background: #333; }
+        .v-selected { background: var(--mc-green) !important; color: white !important; }
+
+        .loader-box { width: 300px; height: 30px; border: 4px solid #fff; margin-top: 20px; background: #333; }
+        .loader-fill { height: 100%; background: var(--mc-green); width: 0%; transition: width 0.2s; }
+
+        .chest { font-size: 100px; cursor: pointer; transition: 0.3s; margin: 20px; animation: bounce 2s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        
+        .footer { position: absolute; bottom: 10px; color: var(--gold); font-size: 12px; text-shadow: 1px 1px #000; }
+    </style>
+</head>
+<body>
+
+    <div id="screen-name" class="screen active">
+        <h1 style="color:var(--gold); font-size: 40px;">SATYZEN78 HUB</h1>
+        <input type="text" id="username" placeholder="Enter Player Name">
+        <button class="mc-btn" onclick="goToPass()">LOGIN</button>
+    </div>
+
+    <div id="screen-pass" class="screen">
+        <h1 style="color:red">KEY REQUIRED</h1>
+        <input type="password" id="webpass" placeholder="••••••••">
+        <button class="mc-btn" onclick="checkAuth()">UNLOCK</button>
+        <p style="font-size:12px; color: #666; cursor:pointer;" onclick="alert('Sub to @satyzen78 for key!')">Need Help?</p>
+    </div>
+
+    <div id="screen-dash" class="screen">
+        <h2 id="welcome-msg" style="color:var(--glow)">WELCOME</h2>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+            <button class="mc-btn" onclick="openCmds('java')">JAVA CMDS</button>
+            <button class="mc-btn" onclick="openCmds('bedrock')">BEDROCK CMDS</button>
+            <button class="mc-btn" onclick="openLauncher()">LAUNCHER</button>
+            <button class="mc-btn" onclick="openTips()">PRO TIPS</button>
+        </div>
+        <div class="footer">Business: satyzen787@gmail.com</div>
+    </div>
+
+    <div id="screen-cmds" class="screen">
+        <h2 id="cmd-title" style="color:var(--gold)">COMMANDS</h2>
+        <div class="scroll-box" id="cmd-container"></div>
+        <button class="mc-btn" onclick="changeScreen('screen-dash')" style="background: #aa0000;">BACK</button>
+    </div>
+
+    <div id="screen-launcher" class="screen">
+        <h2 style="color:var(--gold)">SELECT VERSION</h2>
+        <div class="version-list" id="v-list"></div>
+        <p id="sel-info" style="color:var(--glow)">Selected: None</p>
+        <button class="mc-btn" onclick="startPlay()">PLAY</button>
+        <button class="mc-btn" onclick="changeScreen('screen-dash')">BACK</button>
+    </div>
+
+    <div id="screen-play-loading" class="screen">
+        <h2 id="play-status">INITIALIZING...</h2>
+        <div class="loader-box"><div id="play-bar" class="loader-fill"></div></div>
+    </div>
+
+    <div id="screen-tips" class="screen">
+        <div id="chest-box" class="chest">🧳</div>
+        <h2 style="color:var(--gold)">SECRET CHEST</h2>
+        <div id="tip-text" style="padding: 20px; font-size: 18px; color: var(--glow);">Click the chest!</div>
+        <button class="mc-btn" onclick="changeScreen('screen-dash')">BACK</button>
+    </div>
+
+    <script>
+        function changeScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function goToPass() {
+            if(document.getElementById('username').value) {
+                document.getElementById('welcome-msg').innerText = "PLAYER: " + document.getElementById('username').value.toUpperCase();
+                changeScreen('screen-pass');
+            } else { alert("Identify yourself!"); }
+        }
+
+        function checkAuth() {
+            if(document.getElementById('webpass').value === "satyzenpr") {
+                changeScreen('screen-dash');
+            } else { alert("ACCESS DENIED!"); }
+        }
+
+        // --- Commands Database ---
+        const javaCmds = `
+            <div class="cmd-cat">🧠 Basic Control</div>
+            <div class="cmd-item">/gamemode creative | survival | spectator</div>
+            <div class="cmd-item">/difficulty peaceful | hard | /time set day | night</div>
+            <div class="cmd-item">/weather clear | thunder | /seed</div>
+            <div class="cmd-cat">🚀 Teleport & World</div>
+            <div class="cmd-item">/tp @s ~ ~10 ~ | /spreadplayers ~ ~ 5 100 false @a</div>
+            <div class="cmd-item">/spawnpoint | /setworldspawn | /worldborder set 100</div>
+            <div class="cmd-cat">🧬 Player Stats</div>
+            <div class="cmd-item">/effect give @s speed 99999 5 | /effect clear</div>
+            <div class="cmd-item">/attribute @s minecraft:generic.max_health base set 100</div>
+            <div class="cmd-item">/enchant @s sharpness 5 | /xp add @s 100 levels</div>
+            <div class="cmd-cat">🧱 World Edit</div>
+            <div class="cmd-item">/fill ~-10 ~-1 ~-10 ~10 ~5 ~10 air</div>
+            <div class="cmd-item">/setblock ~ ~ ~ diamond_block | /locate structure village</div>
+            <div class="cmd-cat">🐉 Entities</div>
+            <div class="cmd-item">/summon ender_dragon | /summon wither | /summon lightning_bolt</div>
+            <div class="cmd-item">/kill @e[type=!player] | /ride @s mount @e[type=horse,limit=1]</div>
+            <div class="cmd-cat">🧨 Troll & Fun</div>
+            <div class="cmd-item">/execute at @a run summon tnt | /give @s elytra</div>
+            <div class="cmd-item">/execute as @a run effect give @s levitation 5 10</div>
+        `;
+
+        const bedrockCmds = `
+            <div class="cmd-cat">🎮 Bedrock Basics</div>
+            <div class="cmd-item">/gamemode c | s | /alwaysday | /seed</div>
+            <div class="cmd-item">/weather rain | thunder | /time set midnight</div>
+            <div class="cmd-cat">🚀 Movement</div>
+            <div class="cmd-item">/tp @s ~ ~10 ~ | /teleport @a ~ ~5 ~</div>
+            <div class="cmd-item">/setworldspawn | /spawnpoint</div>
+            <div class="cmd-cat">🎥 Camera & FX</div>
+            <div class="cmd-item">/camerashake add @a 4 10 | /fog @a add minecraft:fog_desert</div>
+            <div class="cmd-item">/playanimation @s animation.creeper.swelling</div>
+            <div class="cmd-cat">🧪 Advanced OP</div>
+            <div class="cmd-item">/ability @s mayfly true | /ability @s worldbuilder true</div>
+            <div class="cmd-item">/damage @e 10 | /event entity @e[type=creeper] minecraft:start_explosion</div>
+            <div class="cmd-cat">🧨 Troll</div>
+            <div class="cmd-item">/execute @a ~~~ summon tnt | /fill ~-5 ~-1 ~-5 ~5 ~-1 ~5 lava</div>
+            <div class="cmd-item">/titleraw @a actionbar {"rawtext":[{"text":"BOOM"}]}</div>
+        `;
+
+        function openCmds(type) {
+            document.getElementById('cmd-title').innerText = type.toUpperCase() + " COMMANDS";
+            document.getElementById('cmd-container').innerHTML = (type === 'java' ? javaCmds : bedrockCmds);
+            changeScreen('screen-cmds');
+        }
+
+        // --- Pro Tips Logic ---
+        const tips = ["MLG with Water!", "Don't dig down!", "Bed + Nether = BOOM!", "Mending is King!", "Torches on Left!", "Gold for Piglins!"];
+        function openTips() {
+            changeScreen('screen-tips');
+            const chest = document.getElementById('chest-box');
+            chest.innerText = "🧳";
+            document.getElementById('tip-text').innerText = "Click to open!";
+            chest.onclick = () => {
+                chest.innerText = "📦";
+                document.getElementById('tip-text').innerText = tips[Math.floor(Math.random()*tips.length)];
+            };
+        }
+
+        // --- Launcher Logic ---
+        const vList = document.getElementById('v-list');
+        let selectedVersion = "";
+        for(let i=21; i>=1; i--) {
+            let div = document.createElement('div');
+            div.className = 'v-item';
+            div.innerText = "Minecraft 1." + i + " Stable";
+            div.onclick = function() {
+                document.querySelectorAll('.v-item').forEach(v => v.classList.remove('v-selected'));
+                this.classList.add('v-selected');
+                selectedVersion = this.innerText;
+                document.getElementById('sel-info').innerText = "Target: " + selectedVersion;
+            };
+            vList.appendChild(div);
+        }
+
+        function openLauncher() { changeScreen('screen-launcher'); }
+
+        function startPlay() {
+            if(!selectedVersion) return alert("Select Version First!");
+            changeScreen('screen-play-loading');
+            let w = 0;
+            let bar = document.getElementById('play-bar');
+            let status = document.getElementById('play-status');
+            let intv = setInterval(() => {
+                w += 2; bar.style.width = w + '%';
+                if(w === 30) status.innerText = "EXTRACTING ASSETS...";
+                if(w === 60) status.innerText = "BYPASSING AUTH...";
+                if(w === 90) status.innerText = "OPENING MINECRAFT...";
+                if(w >= 100) { clearInterval(intv); window.location.href = "https://www.youtube.com/@satyzen78"; }
+            }, 60);
+        }
+    </script>
+</body>
+</html>
